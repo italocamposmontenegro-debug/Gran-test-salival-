@@ -1,0 +1,22 @@
+{
+  "name": "Gran Test Integrado de Control Salival",
+  "short_name": "Gran Test Salival",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0B0B10",
+  "theme_color": "#5B2D90",
+  "lang": "es-CL",
+  "description": "Aplicación clínica interna (local) para evaluación integrada de sialorrea: DQ5 + Thomas‑Stonell & Greenberg + DIS.",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

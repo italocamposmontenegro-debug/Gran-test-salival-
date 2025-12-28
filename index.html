@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#5B2D90">
+  <title>Gran Test Integrado de Control Salival</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"></div>
+      <div>
+        <div class="brand-title">Gran Test Integrado de Control Salival</div>
+        <div class="brand-subtitle">Uso clínico interno · Registro local</div>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button class="btn btn-ghost" id="btnConfig" title="Configuración clínica (local)">Configuración</button>
+      <div class="mode">
+        <span class="mode-label">Modo</span>
+        <div class="segmented" role="group" aria-label="Modo de uso">
+          <button class="seg" id="modeCompleto" aria-pressed="true">Completo</button>
+          <button class="seg" id="modeRapido" aria-pressed="false">Rápido</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Panel: gestión de evaluaciones -->
+    <section class="card" id="caseManager">
+      <div class="card-header">
+        <h1 class="h1">Evaluaciones</h1>
+        <div class="row gap">
+          <button class="btn btn-primary" id="btnNew">Nueva evaluación</button>
+          <button class="btn btn-secondary" id="btnSave">Guardar</button>
+          <button class="btn btn-ghost" id="btnDuplicate">Duplicar</button>
+          <button class="btn btn-ghost" id="btnDelete">Borrar</button>
+        </div>
+      </div>
+      <div class="card-content">
+        <div class="grid-2">
+          <div>
+            <label class="label">Evaluación activa</label>
+            <select id="caseSelect" class="input"></select>
+            <div class="hint">Los datos se guardan <strong>solo</strong> en este dispositivo (localStorage). Sin servidor.</div>
+          </div>
+          <div class="notice notice-warn" role="note">
+            <div class="notice-title">Aviso</div>
+            <div class="notice-body">
+              Esta herramienta apoya el registro clínico interno; <strong>no reemplaza</strong> el juicio profesional.
+              No envía datos a internet. Para eliminar todo, usa “Borrar datos”.
+            </div>
+            <div class="row gap mt">
+              <button class="btn btn-ghost" id="btnClearAll">Borrar datos</button>
+              <button class="btn btn-ghost" id="btnDemo">Cargar demo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Wizard -->
+    <section class="card" id="wizard">
+      <div class="card-header">
+        <div class="wizard-head">
+          <div>
+            <h2 class="h2" id="stepTitle">Sección 0 — Identificación y Contexto</h2>
+            <div class="sub" id="stepSubtitle">Complete los campos para iniciar.</div>
+          </div>
+          <div class="wizard-right">
+            <div class="progress" aria-label="Progreso del test">
+              <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <div class="progress-meta" id="progressMeta">0/8</div>
+          </div>
+        </div>
+
+        <nav class="stepper" id="stepper" aria-label="Secciones"></nav>
+      </div>
+
+      <div class="card-content">
+        <div id="stepContent"></div>
+
+        <div class="footer">
+          <div class="left">
+            <span class="chip" id="completionChip">En edición</span>
+            <span class="hint" id="validationHint"></span>
+          </div>
+          <div class="right">
+            <button class="btn btn-ghost" id="btnPrev">Volver</button>
+            <button class="btn btn-primary" id="btnNext">Siguiente</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Modal Config -->
+    <div class="modal" id="configModal" aria-hidden="true">
+      <div class="modal-backdrop" data-close="1"></div>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-label="Configuración clínica">
+        <div class="modal-header">
+          <div>
+            <div class="h2">Configuración clínica (local)</div>
+            <div class="sub">Edita ítems DIS, plantillas y rangos orientativos. Se guarda en este dispositivo.</div>
+          </div>
+          <button class="btn btn-ghost" data-close="1">Cerrar</button>
+        </div>
+
+        <div class="modal-content">
+          <div class="tabs">
+            <button class="tab active" data-tab="dis">DIS</button>
+            <button class="tab" data-tab="rangos">Rangos</button>
+            <button class="tab" data-tab="plantillas">Plantillas</button>
+          </div>
+
+          <div class="tabpanel active" id="tab-dis">
+            <div class="notice">
+              <div class="notice-title">DIS</div>
+              <div class="notice-body">
+                Escala seleccionada: <strong>0–10</strong> por ítem (10 ítems por defecto).
+                Puedes editar el texto de los ítems. El puntaje se normaliza a 0–100%.
+              </div>
+            </div>
+            <div id="disConfigList"></div>
+            <div class="row gap mt">
+              <button class="btn btn-ghost" id="btnAddDisItem">Agregar ítem</button>
+              <button class="btn btn-ghost" id="btnResetDis">Restaurar por defecto</button>
+            </div>
+          </div>
+
+          <div class="tabpanel" id="tab-rangos">
+            <div class="notice">
+              <div class="notice-title">Rangos orientativos</div>
+              <div class="notice-body">
+                Estos rangos son de apoyo interno para seguimiento; <strong>no son universales</strong>.
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="card soft">
+                <div class="card-header soft">
+                  <div class="h3">Bandas DQ5 (%)</div>
+                </div>
+                <div class="card-content soft">
+                  <label class="label">Baja (≤)</label>
+                  <input class="input" type="number" id="dq5Low" min="0" max="100" step="1">
+                  <label class="label">Leve (≤)</label>
+                  <input class="input" type="number" id="dq5Mild" min="0" max="100" step="1">
+                  <label class="label">Moderada (≤)</label>
+                  <input class="input" type="number" id="dq5Mod" min="0" max="100" step="1">
+                  <div class="hint">> Moderada se considera “Alta”.</div>
+                </div>
+              </div>
+
+              <div class="card soft">
+                <div class="card-header soft">
+                  <div class="h3">Bandas DIS (%)</div>
+                </div>
+                <div class="card-content soft">
+                  <label class="label">Leve (≤)</label>
+                  <input class="input" type="number" id="disLow" min="0" max="100" step="1">
+                  <label class="label">Moderado (≤)</label>
+                  <input class="input" type="number" id="disMod" min="0" max="100" step="1">
+                  <div class="hint">> Moderado se considera “Severo”.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row gap mt">
+              <button class="btn btn-secondary" id="btnSaveRanges">Guardar rangos</button>
+            </div>
+          </div>
+
+          <div class="tabpanel" id="tab-plantillas">
+            <div class="notice">
+              <div class="notice-title">Plantillas</div>
+              <div class="notice-body">Puedes ajustar el texto base del diagnóstico y del plan.</div>
+            </div>
+
+            <label class="label">Texto base: objetivo general</label>
+            <textarea class="textarea" id="tplObjective" rows="3"></textarea>
+
+            <label class="label mt">Texto base: nota metodológica (siempre en reporte)</label>
+            <textarea class="textarea" id="tplMethod" rows="5"></textarea>
+
+            <div class="row gap mt">
+              <button class="btn btn-secondary" id="btnSaveTemplates">Guardar plantillas</button>
+              <button class="btn btn-ghost" id="btnResetTemplates">Restaurar por defecto</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <div class="hint">Cambios guardados localmente. No se sincronizan.</div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="./app.js"></script>
+  <script>
+    // Register service worker (offline-friendly)
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => { /* silent */ });
+      });
+    }
+  </script>
+</body>
+</html>
